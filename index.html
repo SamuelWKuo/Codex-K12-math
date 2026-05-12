@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>露露的星星花園</title>
+  <style>
+    :root {
+      --ink: #403443;
+      --muted: #746978;
+      --cream: #fff8e8;
+      --rose: #ff7fa8;
+      --rose-dark: #d84d7e;
+      --mint: #55c9ad;
+      --sun: #ffd166;
+      --sky: #9ddcf4;
+      --lilac: #bda8ff;
+      --leaf: #69b66d;
+      --card: rgba(255, 255, 255, 0.92);
+      --shadow: 0 18px 45px rgba(116, 76, 97, 0.18);
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+      color: var(--ink);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 209, 102, 0.55) 0 8%, transparent 8.5%),
+        radial-gradient(circle at 82% 18%, rgba(157, 220, 244, 0.8) 0 11%, transparent 11.5%),
+        linear-gradient(180deg, #fff1d9 0%, #e9f9ef 54%, #d4f0ff 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      inset: auto 0 0;
+      height: 26vh;
+      background:
+        radial-gradient(80px 32px at 9% 65%, #87d17c 60%, transparent 61%),
+        radial-gradient(120px 42px at 29% 82%, #76c97a 60%, transparent 61%),
+        radial-gradient(110px 40px at 52% 72%, #90d884 60%, transparent 61%),
+        radial-gradient(150px 54px at 80% 86%, #74c979 60%, transparent 61%);
+    }
+
+    body::after {
+      height: 8vh;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 26px, rgba(255, 255, 255, 0.45) 27px 30px),
+        linear-gradient(180deg, #8ed66e, #62bd63);
+      border-top: 4px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .game {
+      width: min(1180px, calc(100% - 28px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 0 28px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mascot {
+      width: 68px;
+      aspect-ratio: 1;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 10px 15px rgba(146, 89, 111, 0.22));
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+      color: #4d3a56;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .pill,
+    .icon-btn,
+    .mode-btn,
+    .garden-btn,
+    .answer,
+    .next-btn {
+      border: 0;
+      font: inherit;
+    }
+
+    .pill {
+      min-width: 96px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .pill span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(250px, 330px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .side,
+    .stage {
+      background: var(--card);
+      border: 3px solid rgba(255, 255, 255, 0.7);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .side {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .panel-title {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: #5d4963;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mode-btn {
+      min-height: 58px;
+      padding: 8px 6px;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 900;
+      cursor: pointer;
+      border: 2px solid #eaddea;
+      box-shadow: 0 7px 0 #eaddea;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      border-color: var(--rose);
+      background: #fff1f6;
+      box-shadow: 0 7px 0 #ffc1d4;
+      color: var(--rose-dark);
+    }
+
+    .mode-btn:active,
+    .answer:active,
+    .next-btn:active,
+    .icon-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 rgba(172, 120, 139, 0.3);
+    }
+
+    .tool-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: 46px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #eaddea;
+      box-shadow: 0 6px 0 #eaddea;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-btn svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .garden {
+      min-height: 230px;
+      padding: 12px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fff9ed, #e7f7de);
+      border: 2px dashed rgba(105, 182, 109, 0.45);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      align-content: end;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .garden::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 46%;
+      pointer-events: none;
+      background:
+        radial-gradient(32px 16px at 18% 76%, rgba(105, 182, 109, 0.35) 60%, transparent 61%),
+        radial-gradient(42px 18px at 78% 72%, rgba(85, 201, 173, 0.25) 60%, transparent 61%),
+        linear-gradient(180deg, transparent, rgba(105, 182, 109, 0.18));
+    }
+
+    .plot {
+      position: relative;
+      z-index: 1;
+      min-height: 50px;
+      border: 2px solid rgba(105, 182, 109, 0.25);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.58);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .plot.selected-target {
+      border-color: var(--rose);
+      background: #fff7fb;
+      box-shadow: inset 0 0 0 2px rgba(255, 127, 168, 0.18);
+    }
+
+    .plot::after {
+      content: "";
+      width: 24px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(105, 89, 55, 0.18);
+      align-self: end;
+      margin-bottom: 8px;
+      pointer-events: none;
+    }
+
+    .plot svg {
+      width: 44px;
+      z-index: 1;
+      animation: pop 280ms ease both;
+    }
+
+    .plot-item {
+      width: 48px;
+      height: 48px;
+      z-index: 1;
+      animation: pop 280ms ease both;
+    }
+
+    .garden-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .garden-btn {
+      min-height: 46px;
+      border-radius: 8px;
+      background: #fff;
+      border: 2px solid #dcefd4;
+      box-shadow: 0 5px 0 #dcefd4;
+      color: #456344;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .garden-btn[aria-pressed="true"] {
+      border-color: var(--rose);
+      background: #fff1f6;
+      color: var(--rose-dark);
+      box-shadow: 0 5px 0 #ffc1d4;
+    }
+
+    .garden-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+      transform: none;
+    }
+
+    .garden-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 800;
+      min-height: 34px;
+    }
+
+    .reward {
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      animation: pop 300ms ease both;
+    }
+
+    .reward svg {
+      width: min(100%, 42px);
+      filter: drop-shadow(0 5px 5px rgba(107, 84, 32, 0.17));
+    }
+
+    .stage {
+      min-height: min(560px, calc(100vh - 136px));
+      padding: clamp(14px, 2vw, 24px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 14px 14px auto auto;
+      width: 120px;
+      height: 54px;
+      background:
+        radial-gradient(circle at 22px 32px, #fff 0 24px, transparent 25px),
+        radial-gradient(circle at 54px 22px, #fff 0 28px, transparent 29px),
+        radial-gradient(circle at 88px 34px, #fff 0 22px, transparent 23px);
+      opacity: 0.8;
+    }
+
+    .question-card {
+      z-index: 1;
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #e9fbf6;
+      color: #217e6a;
+      font-weight: 900;
+    }
+
+    .equation {
+      font-size: clamp(3.2rem, 8.5vw, 6.6rem);
+      line-height: 1;
+      font-weight: 1000;
+      color: #4c3856;
+      text-align: center;
+      letter-spacing: 0;
+      text-shadow: 0 5px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .feedback {
+      min-height: 42px;
+      margin: 0;
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      color: var(--rose-dark);
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .visual {
+      z-index: 1;
+      display: grid;
+      gap: 12px;
+      align-content: center;
+    }
+
+    .basket-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .basket {
+      min-height: 128px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 2px solid rgba(255, 127, 168, 0.25);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(24px, 1fr));
+      gap: 8px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .operator-bubble {
+      width: 62px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 2.6rem;
+      font-weight: 1000;
+      background: var(--sun);
+      color: #6d4b00;
+      box-shadow: inset 0 -7px rgba(190, 128, 0, 0.15), 0 10px 18px rgba(115, 87, 31, 0.14);
+    }
+
+    .fruit {
+      width: min(100%, 50px);
+      aspect-ratio: 1;
+      animation: floatIn 350ms ease both;
+    }
+
+    .answers {
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .answer {
+      min-height: 76px;
+      border-radius: 8px;
+      background: #fff;
+      border: 3px solid #eaddea;
+      box-shadow: 0 9px 0 #eaddea;
+      color: #4c3856;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 1000;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .answer.correct {
+      background: #e9fbf6;
+      border-color: var(--mint);
+      box-shadow: 0 9px 0 #97e1d0;
+      color: #1c7b68;
+    }
+
+    .answer.wrong {
+      background: #fff1f6;
+      border-color: #ff9dbb;
+      box-shadow: 0 9px 0 #ffc1d4;
+      color: var(--rose-dark);
+    }
+
+    .next-btn {
+      min-height: 58px;
+      border-radius: 8px;
+      background: var(--rose);
+      color: #fff;
+      box-shadow: 0 8px 0 var(--rose-dark);
+      font-size: 1.25rem;
+      font-weight: 1000;
+      cursor: pointer;
+    }
+
+    .next-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+      transform: none;
+    }
+
+    .svg-bank {
+      display: none;
+    }
+
+    .celebration {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .burst {
+      position: absolute;
+      left: 50%;
+      top: 58%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--sun);
+      transform: translate(-50%, -50%);
+      animation: burst 850ms ease-out forwards;
+    }
+
+    .burst.star {
+      width: 22px;
+      height: 22px;
+      border-radius: 0;
+      background: #ffd166;
+      clip-path: polygon(50% 0%, 62% 34%, 98% 34%, 68% 55%, 80% 92%, 50% 70%, 20% 92%, 32% 55%, 2% 34%, 38% 34%);
+    }
+
+    .answer.correct {
+      animation: happyAnswer 520ms ease both;
+    }
+
+    .end-panel {
+      z-index: 2;
+      display: none;
+      align-self: center;
+      justify-self: center;
+      width: min(620px, 100%);
+      padding: clamp(18px, 4vw, 32px);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid rgba(255, 209, 102, 0.65);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .start-panel {
+      z-index: 2;
+      display: none;
+      align-self: center;
+      justify-self: center;
+      width: min(620px, 100%);
+      padding: clamp(18px, 4vw, 32px);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid rgba(255, 127, 168, 0.45);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .stage.not-started .question-card,
+    .stage.not-started .visual,
+    .stage.not-started .answers {
+      display: none;
+    }
+
+    .stage.not-started .start-panel {
+      display: grid;
+      gap: 16px;
+    }
+
+    .stage.finished .question-card,
+    .stage.finished .visual,
+    .stage.finished .answers {
+      display: none;
+    }
+
+    .stage.finished .end-panel {
+      display: grid;
+      gap: 16px;
+    }
+
+    .end-title {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      color: #4c3856;
+    }
+
+    .end-score {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--rose-dark);
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0.3) rotate(-12deg);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1) rotate(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes floatIn {
+      from {
+        transform: translateY(12px) scale(0.7);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes happyAnswer {
+      0% {
+        transform: scale(1);
+      }
+      45% {
+        transform: scale(1.08) rotate(-1deg);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes burst {
+      0% {
+        transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2) rotate(var(--r));
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 820px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .stats {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .pill {
+        flex: 1 1 92px;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .stage {
+        min-height: 0;
+      }
+
+      .side {
+        order: 2;
+      }
+
+      .basket-row {
+        grid-template-columns: 1fr;
+      }
+
+      .operator-bubble {
+        width: 52px;
+        justify-self: center;
+      }
+
+      .answers {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 430px) {
+      .game {
+        width: min(100% - 18px, 1180px);
+        padding-top: 10px;
+      }
+
+      .mascot {
+        width: 58px;
+      }
+
+      .subtitle {
+        font-size: 0.9rem;
+      }
+
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .basket {
+        min-height: 126px;
+      }
+
+      .answer {
+        min-height: 76px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-bank" aria-hidden="true">
+    <symbol id="fruit-apple" viewBox="0 0 64 64">
+      <path d="M34 13c3-8 10-9 16-7-2 7-8 11-15 10Z" fill="#69b66d"/>
+      <path d="M31 16c-2-6 1-10 5-13" fill="none" stroke="#7b5735" stroke-width="4" stroke-linecap="round"/>
+      <path d="M32 18c10-9 26 0 25 17-1 15-11 25-20 23-3-1-5-2-7 0-9 3-21-8-23-23C5 18 21 9 32 18Z" fill="#ff5b73"/>
+      <path d="M19 24c-4 4-5 10-3 17" fill="none" stroke="#ffb0bf" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="fruit-banana" viewBox="0 0 64 64">
+      <path d="M12 14c10 24 28 35 47 22-8 16-34 25-52-15Z" fill="#ffd35c"/>
+      <path d="M12 14 6 13l2 8 5 1Z" fill="#8b633d"/>
+      <path d="M58 36c-3 2-6 3-9 4" fill="none" stroke="#f0b842" stroke-width="4" stroke-linecap="round"/>
+      <path d="M17 22c10 18 23 27 36 18" fill="none" stroke="#fff0a3" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="fruit-orange" viewBox="0 0 64 64">
+      <circle cx="32" cy="36" r="23" fill="#ff9f43"/>
+      <path d="M32 14c1-6 6-10 13-10 0 8-6 13-13 13Z" fill="#69b66d"/>
+      <path d="M22 23c-6 5-8 13-5 21" fill="none" stroke="#ffc47c" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="43" cy="27" r="3" fill="#ffbd68"/>
+    </symbol>
+    <symbol id="fruit-strawberry" viewBox="0 0 64 64">
+      <path d="M32 61C19 50 10 39 11 26c1-12 10-18 21-10 11-8 20-2 21 10 1 13-8 24-21 35Z" fill="#ff4f78"/>
+      <path d="M23 16 17 6l11 5 4-9 4 9 11-5-6 10Z" fill="#62bd63"/>
+      <g fill="#ffe1a8">
+        <circle cx="24" cy="29" r="2"/><circle cx="35" cy="28" r="2"/><circle cx="43" cy="36" r="2"/>
+        <circle cx="27" cy="42" r="2"/><circle cx="36" cy="48" r="2"/>
+      </g>
+    </symbol>
+    <symbol id="fruit-grape" viewBox="0 0 64 64">
+      <path d="M35 14c3-7 9-10 17-8-2 8-8 12-16 11Z" fill="#69b66d"/>
+      <path d="M30 18c-1-6 1-10 5-14" fill="none" stroke="#7b5735" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#9b6dff">
+        <circle cx="25" cy="24" r="9"/><circle cx="39" cy="24" r="9"/><circle cx="18" cy="37" r="9"/>
+        <circle cx="32" cy="38" r="9"/><circle cx="46" cy="37" r="9"/><circle cx="25" cy="51" r="9"/><circle cx="39" cy="51" r="9"/>
+      </g>
+      <circle cx="22" cy="21" r="3" fill="#c9b6ff"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 64 64">
+      <path d="M32 5 39 24 59 25 43 38 49 58 32 46 15 58 21 38 5 25 25 24Z" fill="#ffd166"/>
+      <path d="M32 12 36 26 51 27 39 36 43 50 32 42Z" fill="#ffe59a"/>
+    </symbol>
+    <symbol id="flower" viewBox="0 0 64 64">
+      <path d="M32 34c-7 7-9 16-8 27" fill="none" stroke="#62bd63" stroke-width="5" stroke-linecap="round"/>
+      <path d="M27 46c-8-5-15-5-20 2 7 5 14 5 20-2Z" fill="#69b66d"/>
+      <path d="M36 43c8-5 15-4 20 3-7 5-14 4-20-3Z" fill="#7dcc80"/>
+      <circle cx="32" cy="27" r="8" fill="#ffd166"/>
+      <circle cx="32" cy="11" r="10" fill="#ff8eb2"/>
+      <circle cx="48" cy="27" r="10" fill="#bda8ff"/>
+      <circle cx="32" cy="43" r="10" fill="#ff91b5"/>
+      <circle cx="16" cy="27" r="10" fill="#9ddcf4"/>
+      <circle cx="32" cy="27" r="7" fill="#ffe59a"/>
+    </symbol>
+    <symbol id="decor-cloud" viewBox="0 0 64 64">
+      <path d="M16 46h33c7 0 12-5 12-12s-6-12-13-11C46 14 38 8 29 10c-8 2-13 8-14 16C8 27 3 32 4 38c1 5 6 8 12 8Z" fill="#9ddcf4"/>
+      <path d="M16 43h33c5 0 9-4 9-9 0-4-4-8-9-8-3 0-5 1-7 3-1-9-8-15-16-15-7 0-13 6-14 14-5 0-9 4-9 8 0 5 5 7 13 7Z" fill="#dff7ff"/>
+      <path d="M18 35c3-4 7-6 12-6" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="decor-pinwheel" viewBox="0 0 64 64">
+      <path d="M32 31v29" stroke="#69b66d" stroke-width="5" stroke-linecap="round"/>
+      <path d="M32 31C20 28 16 20 20 8c12 4 16 12 12 23Z" fill="#ff7fa8"/>
+      <path d="M33 31c3-12 11-16 23-12-4 12-12 16-23 12Z" fill="#ffd166"/>
+      <path d="M32 33c12 3 16 11 12 23-12-4-16-12-12-23Z" fill="#55c9ad"/>
+      <path d="M31 32c-3 12-11 16-23 12 4-12 12-16 23-12Z" fill="#bda8ff"/>
+      <circle cx="32" cy="32" r="7" fill="#fff8e8" stroke="#4d3a56" stroke-width="3"/>
+    </symbol>
+    <symbol id="decor-rainbow" viewBox="0 0 64 64">
+      <path d="M8 50a24 24 0 0 1 48 0" fill="none" stroke="#ff5b73" stroke-width="8" stroke-linecap="round"/>
+      <path d="M16 50a16 16 0 0 1 32 0" fill="none" stroke="#ffd166" stroke-width="8" stroke-linecap="round"/>
+      <path d="M24 50a8 8 0 0 1 16 0" fill="none" stroke="#55c9ad" stroke-width="8" stroke-linecap="round"/>
+      <path d="M5 50h54" stroke="#fff8e8" stroke-width="8" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <div class="game">
+    <header>
+      <div class="brand">
+        <svg class="mascot" viewBox="0 0 120 120" role="img" aria-label="露露">
+          <circle cx="60" cy="60" r="42" fill="#fff6fb"/>
+          <circle cx="40" cy="55" r="6" fill="#4d3a56"/>
+          <circle cx="80" cy="55" r="6" fill="#4d3a56"/>
+          <circle cx="36" cy="68" r="8" fill="#ffb4ca"/>
+          <circle cx="84" cy="68" r="8" fill="#ffb4ca"/>
+          <path d="M48 75 Q60 84 72 75" fill="none" stroke="#4d3a56" stroke-width="5" stroke-linecap="round"/>
+          <path d="M27 30 C16 10 44 5 47 26" fill="#ff91b5"/>
+          <path d="M73 26 C76 5 104 10 93 30" fill="#ff91b5"/>
+          <path d="M49 17 59 5 70 17 65 31H54Z" fill="#ffd166"/>
+          <circle cx="60" cy="52" r="50" fill="none" stroke="#ffcfdf" stroke-width="6"/>
+        </svg>
+        <div>
+          <h1>露露的星星花園</h1>
+          <p class="subtitle">數一數，幫花園點亮更多星星。</p>
+        </div>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="pill"><span>答對</span><b id="score">0</b></div>
+        <div class="pill"><span>連續</span><b id="streak">0</b></div>
+        <div class="pill"><span>題目</span><b id="round">1</b></div>
+      </div>
+    </header>
+
+    <main>
+      <aside class="side">
+        <section>
+          <h2 class="panel-title">練習模式</h2>
+          <div class="mode-grid" role="group" aria-label="練習模式">
+            <button class="mode-btn" data-mode="add" aria-pressed="true">加法</button>
+            <button class="mode-btn" data-mode="sub" aria-pressed="false">減法</button>
+            <button class="mode-btn" data-mode="mix" aria-pressed="false">混合</button>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="panel-title">小工具</h2>
+          <div class="tool-row">
+            <button class="next-btn" id="newGame" type="button">重新開始</button>
+            <button class="icon-btn" id="speakBtn" type="button" aria-label="聽題目" title="聽題目">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 11c2 0 3-1 4-3l2-3v14l-2-3c-1-2-2-3-4-3H4v-2Z" fill="#ff7fa8"/>
+                <path d="M16 8c1.7 1.8 1.7 6.2 0 8" fill="none" stroke="#4d3a56" stroke-width="2" stroke-linecap="round"/>
+                <path d="M18.5 5.5c3.4 3.5 3.4 9.5 0 13" fill="none" stroke="#4d3a56" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button class="icon-btn" id="soundBtn" type="button" aria-label="音效開關" title="音效開關">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9v6h4l5 4V5L8 9H4Z" fill="#55c9ad"/>
+                <path d="M16 9c1.2 1.4 1.2 4.6 0 6" fill="none" stroke="#4d3a56" stroke-width="2" stroke-linecap="round"/>
+                <path d="M18.5 6.5c2.5 3 2.5 8 0 11" fill="none" stroke="#4d3a56" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="panel-title">星星花園</h2>
+          <div class="pill"><span>可用星星</span><b id="starBank">0</b></div>
+          <div class="garden" id="garden" aria-label="星星花園"></div>
+          <div class="garden-tools">
+            <button class="garden-btn" id="plantBtn" type="button">種花 1★</button>
+            <button class="garden-btn" id="cloudBtn" type="button">雲朵 3★</button>
+            <button class="garden-btn" id="pinwheelBtn" type="button">風車 5★</button>
+            <button class="garden-btn" id="rainbowBtn" type="button">彩虹 7★</button>
+          </div>
+          <p class="garden-note" id="gardenNote">先選一個裝飾，再點花園空格放置。</p>
+        </section>
+      </aside>
+
+      <section class="stage not-started" aria-live="polite">
+        <div class="start-panel" id="startPanel">
+          <h2 class="end-title">準備開始！</h2>
+          <p class="end-score">按開始後，題目會先自動唸出來。</p>
+          <button class="next-btn" id="startGame" type="button">開始遊戲</button>
+        </div>
+
+        <div class="question-card">
+          <div class="badge" id="badge">第 1 題</div>
+          <div class="equation" id="equation">1 + 1 = ?</div>
+          <p class="feedback" id="feedback">選一個答案吧</p>
+        </div>
+
+        <div class="visual">
+          <div class="basket-row" aria-label="數量圖像">
+            <div class="basket" id="leftBasket"></div>
+            <div class="operator-bubble" id="operatorBubble">+</div>
+            <div class="basket" id="rightBasket"></div>
+          </div>
+        </div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="end-panel" id="endPanel">
+          <h2 class="end-title">一輪完成！</h2>
+          <p class="end-score" id="endScore">這輪答對 0 / 10 題</p>
+          <p class="feedback" id="endMessage">選一個模式再玩一輪吧。</p>
+          <div class="mode-grid" role="group" aria-label="下一輪練習模式">
+            <button class="mode-btn end-mode" data-mode="add" type="button">加法</button>
+            <button class="mode-btn end-mode" data-mode="sub" type="button">減法</button>
+            <button class="mode-btn end-mode" data-mode="mix" type="button">混合</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const scoreEl = document.querySelector("#score");
+    const streakEl = document.querySelector("#streak");
+    const roundEl = document.querySelector("#round");
+    const badgeEl = document.querySelector("#badge");
+    const equationEl = document.querySelector("#equation");
+    const feedbackEl = document.querySelector("#feedback");
+    const leftBasket = document.querySelector("#leftBasket");
+    const rightBasket = document.querySelector("#rightBasket");
+    const operatorBubble = document.querySelector("#operatorBubble");
+    const answerBox = document.querySelector("#answers");
+    const garden = document.querySelector("#garden");
+    const starBankEl = document.querySelector("#starBank");
+    const gardenNote = document.querySelector("#gardenNote");
+    const plantBtn = document.querySelector("#plantBtn");
+    const cloudBtn = document.querySelector("#cloudBtn");
+    const pinwheelBtn = document.querySelector("#pinwheelBtn");
+    const rainbowBtn = document.querySelector("#rainbowBtn");
+    const stage = document.querySelector(".stage");
+    const endScore = document.querySelector("#endScore");
+    const endMessage = document.querySelector("#endMessage");
+    const speakBtn = document.querySelector("#speakBtn");
+    const soundBtn = document.querySelector("#soundBtn");
+    const startGameBtn = document.querySelector("#startGame");
+    const newGameBtn = document.querySelector("#newGame");
+    const sideModeButtons = [...document.querySelectorAll(".side .mode-btn")];
+    const endModeButtons = [...document.querySelectorAll(".end-mode")];
+
+    const fruits = [
+      { id: "fruit-apple", name: "蘋果" },
+      { id: "fruit-banana", name: "香蕉" },
+      { id: "fruit-orange", name: "橘子" },
+      { id: "fruit-strawberry", name: "草莓" },
+      { id: "fruit-grape", name: "葡萄" }
+    ];
+
+    const gardenItems = {
+      flower: { cost: 1, label: "花", button: plantBtn },
+      cloud: { cost: 3, label: "雲朵", symbol: "decor-cloud", button: cloudBtn },
+      pinwheel: { cost: 5, label: "風車", symbol: "decor-pinwheel", button: pinwheelBtn },
+      rainbow: { cost: 7, label: "彩虹", symbol: "decor-rainbow", button: rainbowBtn }
+    };
+
+    const roundLimit = 10;
+
+    const state = {
+      mode: "add",
+      score: 0,
+      streak: 0,
+      round: 1,
+      starBank: 0,
+      sound: true,
+      started: false,
+      locked: false,
+      problem: null,
+      finished: false,
+      selectedGardenItem: null,
+      garden: {
+        plots: Array(8).fill(null)
+      }
+    };
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(items) {
+      return items
+        .map((value) => ({ value, order: Math.random() }))
+        .sort((a, b) => a.order - b.order)
+        .map((item) => item.value);
+    }
+
+    function pickOperator() {
+      if (state.mode === "mix") return Math.random() < 0.5 ? "+" : "-";
+      return state.mode === "sub" ? "-" : "+";
+    }
+
+    function createProblem() {
+      const op = pickOperator();
+      if (op === "+") {
+        const a = randomInt(1, 9);
+        const b = randomInt(1, 10 - a);
+        return { a, b, op, answer: a + b, fruit: fruits[randomInt(0, fruits.length - 1)] };
+      }
+
+      const a = randomInt(2, 10);
+      const b = randomInt(1, a - 1);
+      return { a, b, op, answer: a - b, fruit: fruits[randomInt(0, fruits.length - 1)] };
+    }
+
+    function getChineseFemaleVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const chineseVoices = voices.filter((voice) => /^zh|Chinese|中文/i.test(`${voice.lang} ${voice.name}`));
+      const femaleHints = ["female", "woman", "mei", "ting", "hanhan", "sandy", "xiaoxiao", "xiaoyi", "曉", "美", "女"];
+      return chineseVoices.find((voice) => femaleHints.some((hint) => voice.name.toLowerCase().includes(hint))) ||
+        chineseVoices.find((voice) => voice.lang === "zh-TW") ||
+        chineseVoices.find((voice) => voice.lang.startsWith("zh")) ||
+        null;
+    }
+
+    function problemSpeechText(problem = state.problem) {
+      if (!problem) return "";
+      const operatorText = problem.op === "+" ? "加" : "減";
+      return `第 ${state.round} 題，${problem.a} ${operatorText} ${problem.b} 等於多少？`;
+    }
+
+    function speakQuestion(force = false) {
+      if (!force && !state.sound) return;
+      if (!("speechSynthesis" in window) || !state.problem || state.finished) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(problemSpeechText());
+      utterance.lang = "zh-TW";
+      utterance.rate = 0.82;
+      utterance.pitch = 1.18;
+      utterance.volume = 1;
+      const voice = getChineseFemaleVoice();
+      if (voice) {
+        utterance.voice = voice;
+      }
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function makeFruit(fruit, delay = 0) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      svg.setAttribute("class", "fruit");
+      svg.setAttribute("viewBox", "0 0 64 64");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", fruit.name);
+      svg.style.animationDelay = `${delay}ms`;
+      use.setAttribute("href", `#${fruit.id}`);
+      svg.append(use);
+      return svg;
+    }
+
+    function makeReward() {
+      const wrap = document.createElement("div");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      wrap.className = "reward";
+      svg.setAttribute("viewBox", "0 0 64 64");
+      use.setAttribute("href", "#star");
+      svg.append(use);
+      wrap.append(svg);
+      return wrap;
+    }
+
+    function makeFlower() {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      svg.setAttribute("viewBox", "0 0 64 64");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "花");
+      use.setAttribute("href", "#flower");
+      svg.append(use);
+      return svg;
+    }
+
+    function makeGardenDecoration(type) {
+      const item = gardenItems[type];
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      svg.setAttribute("class", "plot-item");
+      svg.setAttribute("viewBox", "0 0 64 64");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", item.label);
+      use.setAttribute("href", `#${item.symbol}`);
+      svg.append(use);
+      return svg;
+    }
+
+    function renderBasket(el, fruit, count, ghostCount = 0) {
+      el.innerHTML = "";
+      for (let i = 0; i < count; i += 1) {
+        el.append(makeFruit(fruit, i * 22));
+      }
+      for (let i = 0; i < ghostCount; i += 1) {
+        const fruitSvg = makeFruit(fruit, i * 22);
+        fruitSvg.style.opacity = "0.25";
+        fruitSvg.style.filter = "grayscale(0.4)";
+        el.append(fruitSvg);
+      }
+    }
+
+    function optionsFor(answer) {
+      const pool = new Set([answer]);
+      while (pool.size < 4) {
+        const near = answer + randomInt(-3, 3);
+        pool.add(Math.max(1, Math.min(10, near)));
+      }
+      return shuffle([...pool]);
+    }
+
+    function updateGardenButtons() {
+      const full = state.garden.plots.every(Boolean);
+      starBankEl.textContent = state.starBank;
+      Object.entries(gardenItems).forEach(([type, item]) => {
+        item.button.disabled = full;
+        item.button.setAttribute("aria-pressed", String(state.selectedGardenItem === type));
+      });
+    }
+
+    function renderGarden() {
+      garden.innerHTML = "";
+      state.garden.plots.forEach((itemType, index) => {
+        const plot = document.createElement("button");
+        plot.className = `plot${state.selectedGardenItem && !itemType ? " selected-target" : ""}`;
+        plot.type = "button";
+        plot.setAttribute("aria-label", itemType ? `第 ${index + 1} 格已有${gardenItems[itemType].label}` : `第 ${index + 1} 格空花圃`);
+        if (itemType === "flower") {
+          plot.append(makeFlower());
+        } else if (itemType) {
+          plot.append(makeGardenDecoration(itemType));
+        }
+        plot.addEventListener("click", () => placeGardenItem(index));
+        garden.append(plot);
+      });
+
+      updateGardenButtons();
+    }
+
+    function spendStars(cost) {
+      if (state.starBank < cost) {
+        gardenNote.textContent = "星星還不夠，再答對幾題就可以布置。";
+        return false;
+      }
+      state.starBank -= cost;
+      updateGardenButtons();
+      return true;
+    }
+
+    function selectGardenItem(type) {
+      const item = gardenItems[type];
+      if (!item) return;
+      if (state.garden.plots.every(Boolean)) {
+        gardenNote.textContent = "花園已經放滿了。";
+        return;
+      }
+      if (state.starBank < item.cost) {
+        gardenNote.textContent = `${item.label}需要 ${item.cost} 顆星星，現在有 ${state.starBank} 顆。`;
+        return;
+      }
+      state.selectedGardenItem = type;
+      gardenNote.textContent = `已選擇${item.label}，點一個空格放置。`;
+      renderGarden();
+    }
+
+    function placeGardenItem(index) {
+      const type = state.selectedGardenItem;
+      if (!type) {
+        gardenNote.textContent = "先選一個裝飾，再點花園空格放置。";
+        return;
+      }
+      if (state.garden.plots[index]) {
+        gardenNote.textContent = "這格已經有裝飾了，請選空格。";
+        return;
+      }
+      const item = gardenItems[type];
+      if (!spendStars(item.cost)) return;
+      state.garden.plots[index] = type;
+      state.selectedGardenItem = null;
+      gardenNote.textContent = `${item.label}放好了！`;
+      renderGarden();
+    }
+
+    function renderProblem() {
+      state.locked = false;
+      state.finished = false;
+      stage.classList.remove("finished", "not-started");
+      state.problem = createProblem();
+      const { a, b, op, answer, fruit } = state.problem;
+
+      badgeEl.textContent = `第 ${state.round} 題：${fruit.name}`;
+      equationEl.textContent = `${a} ${op} ${b} = ?`;
+      operatorBubble.textContent = op;
+      feedbackEl.textContent = state.streak >= 3 ? "連續答對中，太棒了！" : "選一個答案吧";
+      roundEl.textContent = `${state.round}/${roundLimit}`;
+      scoreEl.textContent = state.score;
+      streakEl.textContent = state.streak;
+
+      if (op === "+") {
+        renderBasket(leftBasket, fruit, a);
+        renderBasket(rightBasket, fruit, b);
+      } else {
+        renderBasket(leftBasket, fruit, answer, b);
+        renderBasket(rightBasket, fruit, b);
+      }
+
+      answerBox.innerHTML = "";
+
+      optionsFor(answer).forEach((value) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.type = "button";
+        button.textContent = value;
+        button.dataset.value = value;
+        button.addEventListener("click", () => checkAnswer(button, value));
+        answerBox.append(button);
+      });
+
+      speakQuestion();
+    }
+
+    function playTone(ok) {
+      if (!state.sound) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const notes = ok ? [523, 659, 784] : [220, 196];
+      notes.forEach((frequency, index) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + index * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + index * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + index * 0.09 + 0.18);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime + index * 0.09);
+        osc.stop(ctx.currentTime + index * 0.09 + 0.2);
+      });
+    }
+
+    function addStar() {
+      state.starBank += 1;
+      gardenNote.textContent = "得到 1 顆星星！選裝飾後點空格就能布置。";
+      updateGardenButtons();
+    }
+
+    function celebrateCorrect() {
+      const layer = document.createElement("div");
+      const colors = ["#ff7fa8", "#ffd166", "#55c9ad", "#9ddcf4", "#bda8ff"];
+      layer.className = "celebration";
+
+      for (let i = 0; i < 26; i += 1) {
+        const piece = document.createElement("span");
+        const angle = (Math.PI * 2 * i) / 26;
+        const distance = randomInt(90, 210);
+        piece.className = `burst${i % 4 === 0 ? " star" : ""}`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.setProperty("--x", `${Math.cos(angle) * distance}px`);
+        piece.style.setProperty("--y", `${Math.sin(angle) * distance - randomInt(20, 90)}px`);
+        piece.style.setProperty("--r", `${randomInt(-180, 180)}deg`);
+        piece.style.animationDelay = `${randomInt(0, 90)}ms`;
+        layer.append(piece);
+      }
+
+      stage.append(layer);
+      window.setTimeout(() => layer.remove(), 1100);
+    }
+
+    function showRoundComplete() {
+      state.finished = true;
+      state.locked = true;
+      stage.classList.add("finished");
+      badgeEl.textContent = "一輪完成";
+      roundEl.textContent = `${roundLimit}/${roundLimit}`;
+      endScore.textContent = `這輪答對 ${state.score} / ${roundLimit} 題`;
+      endMessage.textContent = state.score >= 8 ? "花園收到好多星光，選一個模式再挑戰吧。" : "再玩一輪，花園還會繼續長大。";
+      endModeButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.mode === state.mode));
+      });
+    }
+
+    function checkAnswer(button, value) {
+      if (state.locked || state.finished) return;
+      const correct = value === state.problem.answer;
+      if (correct) {
+        state.locked = true;
+        state.score += 1;
+        state.streak += 1;
+        scoreEl.textContent = state.score;
+        streakEl.textContent = state.streak;
+        button.classList.add("correct");
+        feedbackEl.textContent = state.streak >= 5 ? "閃亮連勝！再來一題。" : "答對了，星星亮起來！";
+        celebrateCorrect();
+        addStar();
+        playTone(true);
+        setTimeout(() => {
+          if (state.round >= roundLimit) {
+            showRoundComplete();
+            return;
+          }
+          state.round += 1;
+          renderProblem();
+        }, 950);
+        return;
+      }
+
+      state.streak = 0;
+      button.classList.add("wrong");
+      button.disabled = true;
+      feedbackEl.textContent = "再數一次，妳很接近了。";
+      streakEl.textContent = state.streak;
+      playTone(false);
+    }
+
+    function resetGame() {
+      state.score = 0;
+      state.streak = 0;
+      state.round = 1;
+      state.started = true;
+      state.finished = false;
+      stage.classList.remove("finished", "not-started");
+      renderProblem();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      sideModeButtons.forEach((item) => {
+        item.setAttribute("aria-pressed", String(item.dataset.mode === mode));
+      });
+      endModeButtons.forEach((item) => {
+        item.setAttribute("aria-pressed", String(item.dataset.mode === mode));
+      });
+      if (!state.started) {
+        return;
+      }
+      resetGame();
+    }
+
+    sideModeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        setMode(button.dataset.mode);
+      });
+    });
+
+    endModeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        setMode(button.dataset.mode);
+      });
+    });
+
+    soundBtn.addEventListener("click", () => {
+      state.sound = !state.sound;
+      soundBtn.style.opacity = state.sound ? "1" : "0.45";
+      if (state.sound) {
+        speakQuestion(true);
+      } else if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    newGameBtn.addEventListener("click", resetGame);
+    startGameBtn.addEventListener("click", resetGame);
+    speakBtn.addEventListener("click", () => speakQuestion(true));
+    plantBtn.addEventListener("click", () => selectGardenItem("flower"));
+    cloudBtn.addEventListener("click", () => selectGardenItem("cloud"));
+    pinwheelBtn.addEventListener("click", () => selectGardenItem("pinwheel"));
+    rainbowBtn.addEventListener("click", () => selectGardenItem("rainbow"));
+
+    renderGarden();
+  </script>
+</body>
+</html>
